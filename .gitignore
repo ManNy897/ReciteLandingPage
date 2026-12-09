@@ -1,0 +1,8 @@
+# Business records live in this folder locally; GitHub Pages would publish them.
+*.pdf
+*.docx
+*.zip
+.DS_Store
+node_modules/
+package.json
+package-lock.json

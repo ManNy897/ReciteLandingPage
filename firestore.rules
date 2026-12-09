@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// The landing page has no sign-in, so these rules only allow what feature_requests.html and
+// clips.html do: anyone can read, add an item in the page's exact shape, and add one vote.
+// Nothing can be edited or deleted from a browser; moderate in the Firebase console.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function voteOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+        && request.resource.data.votes == resource.data.votes + 1;
+    }
+
+    match /featureRequests/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['title', 'description', 'votes', 'createdAt'])
+        && request.resource.data.keys().hasAll(['title', 'description', 'votes', 'createdAt'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 1000
+        && request.resource.data.votes == 0
+        && request.resource.data.createdAt is timestamp;
+      allow update: if voteOnly();
+      allow delete: if false;
+    }
+
+    match /clips/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['videoId', 'start', 'end', 'name', 'description', 'votes', 'createdAt'])
+        && request.resource.data.keys().hasAll(['videoId', 'start', 'end', 'name', 'description', 'votes', 'createdAt'])
+        && request.resource.data.videoId is string
+        && request.resource.data.videoId.matches('^[A-Za-z0-9_-]{6,20}$')
+        && request.resource.data.start is number
+        && request.resource.data.end is number
+        && request.resource.data.start >= 0
+        && request.resource.data.end > request.resource.data.start
+        && request.resource.data.end - request.resource.data.start <= 180
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 1000
+        && request.resource.data.votes == 0
+        && request.resource.data.createdAt is timestamp;
+      allow update: if voteOnly();
+      allow delete: if false;
+    }
+  }
+}
