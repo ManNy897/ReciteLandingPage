@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Recitation requests are closed: the page is unlisted and kept out of search results. -->
+  <meta name="robots" content="noindex" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Clips – Recite</title>
@@ -288,20 +290,34 @@
       }
     }
 
+    // Visitors write these fields, so they are set as text, never parsed as HTML.
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function votesRow(id, count) {
+      const row = el('div', 'votes');
+      const btn = el('button', 'vote-btn', '⬆️ Upvote');
+      btn.dataset.id = id;
+      row.append(btn, el('span', '', `${Number(count) || 0} votes`));
+      return row;
+    }
+
     function renderClips(clips) {
-      list.innerHTML = '';
+      list.replaceChildren();
       for (const clip of clips) {
-        const div = document.createElement('div');
-        div.className = 'clip';
-        div.innerHTML = `
-          <h3>${clip.name || "Untitled Clip"}</h3>
-          <p>${clip.description || ""}</p>
-          <iframe src="https://www.youtube.com/embed/${clip.videoId}?start=${clip.start}&end=${clip.end}" allowfullscreen></iframe>
-          <div class="votes">
-            <button class="vote-btn" data-id="${clip.id}">⬆️ Upvote</button>
-            <span>${clip.votes || 0} votes</span>
-          </div>
-        `;
+        const div = el('div', 'clip');
+        div.append(el('h3', '', String(clip.name || 'Untitled Clip')), el('p', '', String(clip.description ?? '')));
+        if (/^[A-Za-z0-9_-]{6,20}$/.test(String(clip.videoId))) {
+          const frame = el('iframe');
+          frame.src = `https://www.youtube.com/embed/${clip.videoId}?start=${Number(clip.start) || 0}&end=${Number(clip.end) || 0}`;
+          frame.allowFullscreen = true;
+          div.appendChild(frame);
+        }
+        div.appendChild(votesRow(clip.id, clip.votes));
         list.appendChild(div);
       }
     }

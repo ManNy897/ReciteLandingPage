@@ -227,19 +227,27 @@
       }
     }
 
+    // Visitors write these fields, so they are set as text, never parsed as HTML.
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function votesRow(id, count) {
+      const row = el('div', 'votes');
+      const btn = el('button', 'vote-btn', '⬆️ Upvote');
+      btn.dataset.id = id;
+      row.append(btn, el('span', '', `${Number(count) || 0} votes`));
+      return row;
+    }
+
     function renderRequests(features) {
-      list.innerHTML = '';
+      list.replaceChildren();
       for (const f of features) {
-        const div = document.createElement('div');
-        div.className = 'request';
-        div.innerHTML = `
-          <h3>${f.title}</h3>
-          <p>${f.description || ''}</p>
-          <div class="votes">
-            <button class="vote-btn" data-id="${f.id}">⬆️ Upvote</button>
-            <span>${f.votes || 0} votes</span>
-          </div>
-        `;
+        const div = el('div', 'request');
+        div.append(el('h3', '', String(f.title ?? '')), el('p', '', String(f.description ?? '')), votesRow(f.id, f.votes));
         list.appendChild(div);
       }
     }
