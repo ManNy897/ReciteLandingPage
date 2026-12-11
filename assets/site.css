@@ -119,20 +119,25 @@ html.is-ios .store-android, html.is-android .store-ios { display: none; }
     radial-gradient(30rem 30rem at 10% 100%, rgba(221, 175, 51, 0.08), transparent 70%);
   pointer-events: none;
 }
-.hero .wrap { position: relative; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3rem; align-items: center; }
-.hero h1 { max-width: 13ch; }
-.hero .lede { margin-top: 1.5rem; }
-.hero .stores { margin-top: 2.25rem; }
-.hero-ar { text-align: left; margin-top: 1.25rem; font-size: 1.6rem; color: var(--gold); line-height: 1.4; }
+/* Text on top, the app recording full width below it: the game is landscape. */
+.hero .wrap { position: relative; display: grid; gap: 3rem; justify-items: center; text-align: center; }
+.hero h1 { max-width: 22ch; margin-inline: auto; }
+.hero .lede { margin-top: 1.5rem; margin-inline: auto; }
+.hero .stores { margin-top: 2.25rem; justify-content: center; }
+.hero-ar { margin-top: 1.25rem; font-size: 1.6rem; color: var(--gold); line-height: 1.4; }
+.hero .wrap > div:last-child { width: 100%; }
+/* In the corner, so it never covers the notes */
+.screen .sound { left: auto; right: 1.2rem; bottom: 1.2rem; transform: none; }
 
-.phone {
-  position: relative; justify-self: center;
-  width: min(19rem, 78vw); aspect-ratio: 9 / 16;
-  border-radius: 2.6rem; padding: 0.55rem;
+/* The landscape recording in a thin phone-like frame */
+.screen {
+  position: relative; width: min(64rem, 100%); margin-inline: auto; aspect-ratio: 1280 / 660;
+  border-radius: 1.6rem; padding: 0.5rem;
   background: linear-gradient(160deg, #2a4a3f, #081a14);
   box-shadow: 0 0 0 1px rgba(243, 231, 194, 0.12), 0 40px 80px -30px rgba(0, 0, 0, 0.7), 0 0 120px -20px rgba(221, 175, 51, 0.18);
 }
-.phone video { width: 100%; height: 100%; object-fit: cover; border-radius: 2.1rem; background: var(--night); }
+.screen video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 1.15rem; background: #000; }
+
 .sound {
   position: absolute; left: 50%; bottom: 1.4rem; transform: translateX(-50%);
   white-space: nowrap;
@@ -145,8 +150,11 @@ html.is-ios .store-android, html.is-android .store-ios { display: none; }
 
 @media (max-width: 52rem) {
   .hero { padding-top: 2rem; }
-  .hero .wrap { grid-template-columns: 1fr; gap: 2.5rem; }
+  .hero .wrap { gap: 2.5rem; }
   .hero h1 { max-width: none; }
+  .screen { border-radius: 1rem; padding: 0.3rem; }
+  .screen video { border-radius: 0.75rem; }
+  .screen .sound { right: 0.6rem; top: 0.6rem; bottom: auto; min-height: 2rem; padding: 0 0.8rem; font-size: 0.8rem; }
 }
 
 /* ---------- Sections ---------- */
